@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Creator Product Matchmaker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: bold;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .product-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .product-name {
+            font-size: 1.4em;
+            color: #333;
+            font-weight: bold;
+            flex: 1;
+        }
+
+        .match-score {
+            background: #28a745;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-left: 15px;
+        }
+
+        .product-tags {
+            margin-bottom: 12px;
+        }
+
+        .product-tag {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            margin-right: 8px;
+            margin-bottom: 5px;
+        }
+
+        .product-description {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .match-reason {
+            background: #e7f3ff;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-size: 0.95em;
+        }
+
+        .match-reason strong {
+            color: #667eea;
+        }
+
+        .commission-badge {
+            display: inline-block;
+            margin-top: 10px;
+            color: #28a745;
+            font-weight: bold;
+            font-size: 1.05em;
+        }
+
+        /* Content Playbook Toggle */
+        .playbook-toggle {
+            display: block;
+            width: 100%;
+            margin-top: 18px;
+            padding: 12px 18px;
+            background: linear-gradient(135deg, #fff5e6 0%, #ffe6f0 100%);
+            border: 2px solid #ff6b6b;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1em;
+            font-weight: 600;
+            color: #ff6b6b;
+            transition: background 0.2s;
+        }
+
+        .playbook-toggle:hover {
+            background: linear-gradient(135deg, #ffe8d0 0%, #ffd6e8 100%);
+            transform: none;
+            box-shadow: none;
+        }
+
+        .playbook-toggle .arrow {
+            float: right;
+            transition: transform 0.3s;
+        }
+
+        .playbook-toggle.open .arrow {
+            transform: rotate(180deg);
+        }
+
+        /* Content Playbook Expanded */
+        .playbook-content {
+            display: none;
+            margin-top: 12px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #ffe0d0;
+        }
+
+        .playbook-content.show {
+            display: block;
+        }
+
+        .angle-item {
+            padding: 14px 18px;
+            border-bottom: 1px solid #ffe0d0;
+            background: white;
+        }
+
+        .angle-item:last-child {
+            border-bottom: none;
+        }
+
+        .angle-item:nth-child(even) {
+            background: #fff9f7;
+        }
+
+        .angle-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .angle-emoji {
+            font-size: 1.3em;
+        }
+
+        .angle-label {
+            font-weight: 700;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        .angle-script {
+            color: #555;
+            font-style: italic;
+            line-height: 1.5;
+            padding-left: 30px;
+            font-size: 0.92em;
+        }
+
+        .no-matches {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .reset-btn {
+            background: #6c757d;
+            margin-top: 20px;
+        }
+
+        .helper-text {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .match-count {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.1em;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>🎯 Health Creator Product Matchmaker</h1>
+            <p class="subtitle">Find the perfect health & wellness products for your TikTok content</p>
+
+            <form id="matchmaker-form">
+                <div class="form-group">
+                    <label for="health-focus">Health Focus Area</label>
+                    <select id="health-focus" required>
+                        <option value="">Select your primary focus...</option>
+                        <option value="gut-health">Gut Health & Digestion</option>
+                        <option value="immunity">Immunity & Wellness</option>
+                        <option value="energy">Energy & Vitality</option>
+                        <option value="sleep">Sleep & Recovery</option>
+                        <option value="mental-health">Mental Health & Stress</option>
+                        <option value="weight-management">Weight Management</option>
+                        <option value="womens-health">Women's Health</option>
+                        <option value="fitness-nutrition">Fitness & Nutrition</option>
+                        <option value="holistic">Holistic Wellness</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="audience">Audience Demographic</label>
+                    <input type="text" id="audience" placeholder="e.g., Women 25-40, health-conscious professionals" required>
+                    <p class="helper-text">Describe your main audience (age, gender, lifestyle)</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="product-type">Health Products You Feature</label>
+                    <textarea id="product-type" placeholder="e.g., probiotic supplements, gut health drinks, digestive enzymes, fiber supplements" required></textarea>
+                    <p class="helper-text">Be specific! Mention product types, ingredients, or health benefits you focus on</p>
+                </div>
+
+                <button type="submit">Find My Perfect Products</button>
+            </form>
+        </div>
+
+        <div id="results" class="results">
+            <div class="card">
+                <h2>Your Top Product Matches</h2>
+                <div class="match-count" id="match-count"></div>
+                <div id="matches-container"></div>
+                <button class="reset-btn" onclick="resetForm()">Start Over</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // CONTENT FORMAT PLAYBOOK
+        // Universal TikTok content formats that work for any product
+        // ============================================================
+        const contentFormats = [
+            { key: "grwm",          emoji: "💄", label: "GRWM (Get Ready With Me)" },
+            { key: "comparison",    emoji: "⚔️",  label: "Product vs Product" },
+            { key: "pov",           emoji: "👀", label: "POV" },
+            { key: "storytime",     emoji: "📖", label: "Storytime" },
+            { key: "problem",       emoji: "🔍", label: "Problem → Solution" },
+            { key: "beforeafter",   emoji: "⏳", label: "Before & After" },
+            { key: "educational",   emoji: "🧪", label: "Educational Deep Dive" },
+            { key: "unboxing",      emoji: "📦", label: "Unboxing / Haul" }
+        ];
+
+        // ============================================================
+        // PRODUCT DATABASE
+        // Each product has storylines for every content format
+        // ============================================================
+        const products = [
+            {
+                name: "Advanced Probiotic Complex 50B CFU",
+                category: "gut-health",
+                subcategory: "probiotic",
+                keywords: ["probiotic", "gut health", "digestive", "microbiome", "bacteria", "gut", "digestion", "bloating"],
+                description: "Clinical-strength probiotic with 50 billion CFUs and 15 strains for optimal gut health and digestive support.",
+                commission: "30%",
+                audience: ["women", "health-conscious", "wellness"],
+                storylines: {
+                    grwm:         "Starting my morning with this probiotic on an empty stomach before I even get dressed — trust me, your gut health routine should start here.",
+                    comparison:   "This 50 billion CFU probiotic vs. the one from [Brand X] — I tested both for 2 weeks and here's which one actually fixed my bloating.",
+                    pov:          "POV: You finally stop feeling bloated every single day because you actually started taking a real probiotic.",
+                    storytime:    "So I spent 3 months dealing with nonstop bloating. I tried everything. Then I found this probiotic and here's exactly what happened...",
+                    problem:      "If you're bloated literally every day, it's probably not the food — it's your gut bacteria. Here's how to fix it.",
+                    beforeafter:  "30 days of taking this probiotic — I filmed everything. Here's my digestion, energy, and skin before vs. after.",
+                    educational:  "70% of your immune system lives in your gut. Here's what 50 billion CFUs actually means and why strain count matters more than the number on the bottle.",
+                    unboxing:     "My gut health supplement haul just arrived — let me show you exactly what I got, why I picked each one, and how much it all cost."
+                }
+            },
+            {
+                name: "Digestive Enzyme Complete",
+                category: "gut-health",
+                subcategory: "enzyme",
+                keywords: ["digestive", "enzyme", "gut", "digestion", "bloating", "nutrition", "absorption"],
+                description: "Comprehensive digestive enzyme blend to support nutrient absorption and reduce bloating.",
+                commission: "28%",
+                audience: ["general", "health-conscious"],
+                storylines: {
+                    grwm:         "Popping a digestive enzyme before lunch is now non-negotiable in my routine — I'll show you why during my GRWM.",
+                    comparison:   "Digestive enzymes vs. probiotics — which one should you actually be taking? I tried both and here's what the difference is.",
+                    pov:          "POV: You eat your favorite foods again without spending the next 3 hours in pain.",
+                    storytime:    "I used to cancel plans because eating out would destroy me. Then I started taking digestive enzymes and my life literally changed.",
+                    problem:      "Bloated after every meal? You might not need to eat less — you might just need better digestion. Here's the fix.",
+                    beforeafter:  "I stopped taking digestive enzymes for 2 weeks to show you what happens. The results were honestly shocking.",
+                    educational:  "Your body makes enzymes to break down food — but sometimes it's not enough. Here's exactly which enzymes do what and why you might need to supplement.",
+                    unboxing:     "Opening up my new batch of digestive enzymes — let me show you what to look for on the label and what's actually in this one."
+                }
+            },
+            {
+                name: "Organic Prebiotic Fiber Blend",
+                category: "gut-health",
+                subcategory: "fiber",
+                keywords: ["prebiotic", "fiber", "gut health", "digestive", "microbiome", "gut", "regularity"],
+                description: "Plant-based prebiotic fiber to feed good gut bacteria and support digestive regularity.",
+                commission: "25%",
+                audience: ["health-conscious", "plant-based"],
+                storylines: {
+                    grwm:         "Mixing this prebiotic fiber into my morning smoothie — it's tasteless and does so much for my gut.",
+                    comparison:   "Prebiotic fiber vs. probiotic — people always confuse these two. Here's the actual difference and why you might need both.",
+                    pov:          "POV: Your gut bacteria are finally getting fed properly for the first time in your life.",
+                    storytime:    "My doctor told me my gut bacteria were basically starving. The fix? Prebiotic fiber. Here's my whole journey.",
+                    problem:      "Probiotics without prebiotics are like planting seeds with no soil. Here's why fiber is the missing piece.",
+                    beforeafter:  "Added prebiotic fiber to my daily routine for 45 days — here's what changed with my digestion and energy.",
+                    educational:  "Prebiotics are food for your good gut bacteria. Here's how they work, why most people don't get enough, and which ones actually matter.",
+                    unboxing:     "Swapped my regular fiber supplement for this organic prebiotic blend — here's what's different and why it's worth it."
+                }
+            },
+            {
+                name: "Immunity Boost Elderberry & Zinc",
+                category: "immunity",
+                subcategory: "immune-support",
+                keywords: ["immunity", "immune", "elderberry", "zinc", "wellness", "defense", "health"],
+                description: "Powerful immune support with elderberry, zinc, and vitamin C for year-round wellness.",
+                commission: "27%",
+                audience: ["general", "health-conscious"],
+                storylines: {
+                    grwm:         "Cold and flu season has me taking this immune boost every single morning — adding it to my routine was the best decision.",
+                    comparison:   "Elderberry supplement vs. vitamin C drops — which actually works better for immunity? I tested both during flu season.",
+                    pov:          "POV: Everyone around you is sick but you haven't caught anything in months.",
+                    storytime:    "Last winter I got sick 4 times in a row. This year I started taking elderberry + zinc and I haven't been sick once.",
+                    problem:      "Tired of getting sick every season? Your immune system probably needs more support than you think. Here's what actually helps.",
+                    beforeafter:  "Took this immunity supplement for an entire flu season — here's my honest results and whether it actually kept me healthy.",
+                    educational:  "Elderberry has been studied for immune support since the 1990s. Here's what the research actually says and why zinc makes it even more powerful.",
+                    unboxing:     "Building my winter immunity stack — here's everything I'm taking this season and why elderberry is at the top of the list."
+                }
+            },
+            {
+                name: "Adaptogenic Mushroom Blend",
+                category: "immunity",
+                subcategory: "adaptogen",
+                keywords: ["mushroom", "adaptogen", "immunity", "stress", "energy", "wellness", "immune"],
+                description: "6-mushroom blend with lion's mane, reishi, and cordyceps for immunity and stress support.",
+                commission: "32%",
+                audience: ["wellness", "holistic"],
+                storylines: {
+                    grwm:         "This mushroom blend goes into my morning coffee every single day — let me show you how I make it and why I'm obsessed.",
+                    comparison:   "Lion's mane vs. reishi vs. cordyceps — which mushroom is actually right for you? Breaking down all 6 in this blend.",
+                    pov:          "POV: You finally found the supplement that gives you calm energy instead of a crash.",
+                    storytime:    "I was skeptical about mushroom supplements. But after 60 days of this blend, my stress levels and energy completely changed.",
+                    problem:      "Feeling exhausted but also wired? That's your stress hormones. Adaptogens help your body handle stress naturally — here's how.",
+                    beforeafter:  "60 days of mushroom adaptogens — tracking my stress, sleep, and energy daily. Here are my real results.",
+                    educational:  "Adaptogens help your body resist stress — but not all mushrooms are adaptogens. Here's what lion's mane, reishi, and cordyceps actually do differently.",
+                    unboxing:     "Just got my mushroom supplement haul — showing you exactly which brands I trust and how to pick one that isn't total garbage."
+                }
+            },
+            {
+                name: "Energy & Focus Nootropic",
+                category: "energy",
+                subcategory: "nootropic",
+                keywords: ["energy", "focus", "mental", "cognitive", "productivity", "brain", "clarity"],
+                description: "Natural nootropic blend for sustained energy, focus, and mental clarity without jitters.",
+                commission: "29%",
+                audience: ["professionals", "students"],
+                storylines: {
+                    grwm:         "Swapping my second cup of coffee for this nootropic — here's how it changed my morning energy without the crash.",
+                    comparison:   "This nootropic vs. pre-workout vs. coffee — which one actually gives you clean focus? I tested all three for a week.",
+                    pov:          "POV: You sit down to work and actually feel focused for once instead of scrolling your phone.",
+                    storytime:    "I was pulling 12-hour days and completely burning out. Found this nootropic and my productivity literally doubled.",
+                    problem:      "Brain fog making it impossible to focus? It might not be lack of sleep — here's what your brain actually needs to perform.",
+                    beforeafter:  "Replaced coffee with this nootropic for 30 days. Here's how my focus, energy, and productivity changed.",
+                    educational:  "Nootropics aren't just hype — here's the science behind how they support brain function and why these specific ingredients work.",
+                    unboxing:     "My brain health supplement haul — showing you what's actually worth the money and what's just marketing."
+                }
+            },
+            {
+                name: "Magnesium Sleep & Calm",
+                category: "sleep",
+                subcategory: "sleep-aid",
+                keywords: ["magnesium", "sleep", "calm", "relaxation", "stress", "recovery", "rest"],
+                description: "Magnesium glycinate for deep sleep, muscle relaxation, and stress relief.",
+                commission: "28%",
+                audience: ["professionals", "stressed"],
+                storylines: {
+                    grwm:         "Taking magnesium before bed has completely transformed my sleep — here's how I added it to my nighttime routine.",
+                    comparison:   "Magnesium glycinate vs. melatonin — which one actually helps you sleep better? I tried both and this is what I found.",
+                    pov:          "POV: You finally sleep through the entire night without waking up at 3am.",
+                    storytime:    "I was anxious every single night and couldn't turn my brain off. Then I started taking magnesium and here's what happened.",
+                    problem:      "Can't fall asleep even when you're exhausted? You might be magnesium deficient. Here's how to tell and what to do about it.",
+                    beforeafter:  "30 nights of magnesium glycinate — I tracked my sleep quality every single night. Here are my actual results.",
+                    educational:  "Magnesium is involved in over 300 bodily processes. Here's why glycinate is the best form for sleep and why most people are deficient.",
+                    unboxing:     "My sleep supplement stack — showing you exactly what I take before bed and why magnesium is the foundation of it all."
+                }
+            },
+            {
+                name: "Ashwagandha Stress Relief",
+                category: "mental-health",
+                subcategory: "adaptogen",
+                keywords: ["ashwagandha", "stress", "anxiety", "calm", "adaptogen", "mental", "mood"],
+                description: "KSM-66 ashwagandha for stress reduction, mood support, and hormonal balance.",
+                commission: "30%",
+                audience: ["stressed", "wellness"],
+                storylines: {
+                    grwm:         "This is the supplement I take every morning before my cortisol spikes — it's been a game changer for my stress levels.",
+                    comparison:   "Ashwagandha vs. L-theanine vs. rhodiola — three adaptogens, three different stress benefits. Which one do you actually need?",
+                    pov:          "POV: You go through a stressful day and actually feel calm instead of wanting to cry in the bathroom.",
+                    storytime:    "I was so burned out I could barely get out of bed. My therapist suggested ashwagandha and here's what 3 months looked like.",
+                    problem:      "Feeling constantly overwhelmed? Your cortisol might be through the roof. Here's how to bring it down naturally.",
+                    beforeafter:  "60 days of ashwagandha for stress — I tracked my cortisol, mood, and sleep. Here's the honest truth.",
+                    educational:  "KSM-66 is the most studied form of ashwagandha. Here's what it does to your cortisol levels and why it actually works for anxiety.",
+                    unboxing:     "Trying a new ashwagandha brand — here's what I look for on the label, red flags to avoid, and why KSM-66 is the gold standard."
+                }
+            },
+            {
+                name: "Apple Cider Vinegar Gummies",
+                category: "weight-management",
+                subcategory: "metabolism",
+                keywords: ["acv", "vinegar", "metabolism", "weight", "digestion", "detox", "gut health"],
+                description: "Tasty ACV gummies for metabolism support, digestion, and detoxification.",
+                commission: "26%",
+                audience: ["weight-conscious", "wellness"],
+                storylines: {
+                    grwm:         "Two ACV gummies before breakfast — here's why this became part of my non-negotiable morning routine.",
+                    comparison:   "ACV gummies vs. liquid apple cider vinegar — which one actually works? Testing both for 2 weeks.",
+                    pov:          "POV: You support your metabolism without having to chug something that tastes like cleaning liquid.",
+                    storytime:    "I drank raw ACV for a month and it destroyed my throat. Switched to gummies and here's why that was the smartest move.",
+                    problem:      "Feeling like your metabolism just stopped working? ACV might be the missing piece — here's how it actually supports digestion.",
+                    beforeafter:  "Added ACV gummies to my routine for 30 days alongside my normal diet. Here's what changed.",
+                    educational:  "Apple cider vinegar has been used for centuries — here's the actual science behind why it supports digestion and metabolism.",
+                    unboxing:     "Trying the top 3 ACV gummy brands — taste testing and checking ingredients so you don't have to."
+                }
+            },
+            {
+                name: "Collagen Protein Peptides",
+                category: "womens-health",
+                subcategory: "collagen",
+                keywords: ["collagen", "protein", "skin", "hair", "nails", "beauty", "joints", "women"],
+                description: "Grass-fed collagen peptides for skin elasticity, joint health, and gut support.",
+                commission: "31%",
+                audience: ["women", "beauty-conscious"],
+                storylines: {
+                    grwm:         "Stirring collagen into my morning coffee is my secret weapon — here's how it's changed my skin, hair, and nails.",
+                    comparison:   "Marine collagen vs. grass-fed collagen vs. plant-based — which type actually works best? Here's the breakdown.",
+                    pov:          "POV: Your skin starts looking better and people keep asking what you changed.",
+                    storytime:    "My hair was falling out in clumps after having my baby. Collagen peptides completely turned it around — here's my story.",
+                    problem:      "Skin looking dull? Hair thinning? It might be a collagen problem. Here's how to know and what to do about it.",
+                    beforeafter:  "90 days of collagen peptides — I documented my skin and hair the entire time. Here are the real results.",
+                    educational:  "Collagen is the most abundant protein in your body — but it decreases as you age. Here's why peptides absorb better than whole collagen.",
+                    unboxing:     "My collagen haul — showing you the brands I actually trust and what to look for when picking one."
+                }
+            },
+            {
+                name: "Gut-Brain Axis Support Formula",
+                category: "gut-health",
+                subcategory: "specialty",
+                keywords: ["gut brain", "gut health", "mental", "mood", "probiotic", "neurotransmitter"],
+                description: "Specialized probiotic strains supporting the gut-brain connection and mood.",
+                commission: "33%",
+                audience: ["wellness", "mental-health"],
+                storylines: {
+                    grwm:         "This is the one supplement I take for both my gut AND my mood — the gut-brain connection is wild and this targets both.",
+                    comparison:   "Regular probiotic vs. gut-brain probiotic — here's why the strains actually matter and why not all probiotics affect your mood.",
+                    pov:          "POV: You fix your gut and suddenly your anxiety gets better too. It's not a coincidence.",
+                    storytime:    "My therapist told me that gut health affects mental health. I started this probiotic and my mood genuinely improved — here's the proof.",
+                    problem:      "Feeling anxious or down and can't figure out why? The answer might literally be in your gut. Here's the gut-brain connection explained.",
+                    beforeafter:  "45 days of a gut-brain probiotic — tracking both my digestion AND my mood. The results blew me away.",
+                    educational:  "95% of your serotonin is made in your gut, not your brain. Here's how specific probiotic strains support your neurotransmitters.",
+                    unboxing:     "This probiotic is specifically designed for the gut-brain connection — here's what makes it different from every other probiotic out there."
+                }
+            },
+            {
+                name: "Organic Greens Superfood Powder",
+                category: "holistic",
+                subcategory: "greens",
+                keywords: ["greens", "superfood", "nutrition", "alkaline", "detox", "vegetables", "health"],
+                description: "Organic blend of 30+ superfoods, greens, and antioxidants for daily nutrition.",
+                commission: "27%",
+                audience: ["health-conscious", "wellness"],
+                storylines: {
+                    grwm:         "One scoop of greens powder in my morning water and I'm hitting my veggie quota before I even leave the house.",
+                    comparison:   "Greens powder vs. actually eating vegetables — do they give you the same nutrients? I looked into it and here's the answer.",
+                    pov:          "POV: You're getting 30 servings of greens a day and it takes you 10 seconds.",
+                    storytime:    "I never ate enough vegetables. Instead of forcing myself to meal prep salads, I found greens powder and it changed everything.",
+                    problem:      "Not eating enough greens? You're probably missing key nutrients. Here's the easiest way to fix it without actually eating a salad.",
+                    beforeafter:  "Added greens powder every day for a month — here's how my energy, skin, and digestion changed.",
+                    educational:  "Not all greens powders are equal. Here's what to look for on the label and why organic and whole-food forms actually matter.",
+                    unboxing:     "Taste testing 4 different greens powders — I'm ranking them so you know which one doesn't taste like lawn clippings."
+                }
+            },
+            {
+                name: "B-Complex Energy Formula",
+                category: "energy",
+                subcategory: "vitamin",
+                keywords: ["b vitamin", "energy", "metabolism", "vitality", "vitamin", "fatigue"],
+                description: "High-potency B-complex for energy production and metabolic support.",
+                commission: "24%",
+                audience: ["general", "active"],
+                storylines: {
+                    grwm:         "B vitamins are the foundation of my energy — here's why I stopped relying on caffeine and started here.",
+                    comparison:   "B-complex supplement vs. energy drinks — which one actually gives you real energy without the crash?",
+                    pov:          "POV: You have actual sustained energy all day without touching caffeine.",
+                    storytime:    "My doctor told me I was severely B12 deficient. No wonder I was exhausted all the time. Here's what happened after I started supplementing.",
+                    problem:      "Constantly tired no matter how much you sleep? Low B vitamins might be the reason. Here's how to check.",
+                    beforeafter:  "Took a B-complex for 30 days to see if it actually boosted my energy. Here's my honest day-by-day experience.",
+                    educational:  "B vitamins are essential for converting food into energy at a cellular level. Here's which ones matter most and why methylated forms are better.",
+                    unboxing:     "My energy supplement haul — showing you why a B-complex is the first thing I'd recommend to anyone who's chronically tired."
+                }
+            },
+            {
+                name: "Vitamin D3 + K2 Complex",
+                category: "immunity",
+                subcategory: "vitamin",
+                keywords: ["vitamin d", "immunity", "bone health", "wellness", "immune", "vitamin"],
+                description: "Optimal vitamin D3 and K2 combination for immune health and bone support.",
+                commission: "26%",
+                audience: ["general", "wellness"],
+                storylines: {
+                    grwm:         "Vitamin D is the one supplement I never skip — especially during the months when we get zero sunlight.",
+                    comparison:   "Vitamin D3 alone vs. D3 + K2 combo — here's why you should never take one without the other.",
+                    pov:          "POV: You find out you've been vitamin D deficient for years and start fixing it.",
+                    storytime:    "I kept getting sick every single winter. Turns out my vitamin D was dangerously low. Here's how I fixed it.",
+                    problem:      "90% of people are vitamin D deficient and don't even know it. Here's how to tell if you are and what to do.",
+                    beforeafter:  "Got my vitamin D levels tested before and after 3 months of supplementing. Here's the difference it made.",
+                    educational:  "Vitamin D isn't actually a vitamin — it's a hormone. Here's why K2 is essential when you take D3 and what happens if you skip it.",
+                    unboxing:     "My immunity supplement essentials — vitamin D3 + K2 is at the top of the list and here's exactly why."
+                }
+            },
+            {
+                name: "Melatonin Sleep Gummies",
+                category: "sleep",
+                subcategory: "sleep-aid",
+                keywords: ["melatonin", "sleep", "rest", "insomnia", "bedtime", "recovery"],
+                description: "Delicious melatonin gummies with L-theanine for natural sleep support.",
+                commission: "25%",
+                audience: ["general", "sleep-issues"],
+                storylines: {
+                    grwm:         "One gummy 30 minutes before bed has completely fixed my sleep schedule — here's how I use it in my nighttime routine.",
+                    comparison:   "Melatonin gummies vs. magnesium vs. CBD — three popular sleep supplements, which one actually works best?",
+                    pov:          "POV: You actually feel rested when you wake up in the morning for the first time in months.",
+                    storytime:    "I hadn't slept properly in over a year. Tried everything. These melatonin gummies with L-theanine were the first thing that actually worked.",
+                    problem:      "Scrolling your phone until 2am because you can't fall asleep? Here's how to reset your sleep without overhauling your entire life.",
+                    beforeafter:  "Two weeks on melatonin gummies — I tracked my sleep time, quality, and how I felt every morning. Here are the results.",
+                    educational:  "Melatonin doesn't make you sleep — it signals to your body that it's time to sleep. Here's the right dose and why less is actually more.",
+                    unboxing:     "Testing out melatonin gummies — here's what to look for, the dose that actually works, and why I added L-theanine to the mix."
+                }
+            },
+            {
+                name: "Omega-3 Brain Health",
+                category: "mental-health",
+                subcategory: "omega",
+                keywords: ["omega 3", "brain", "mental", "mood", "cognitive", "fish oil", "dha"],
+                description: "Premium omega-3 fish oil for brain health, mood, and cardiovascular support.",
+                commission: "27%",
+                audience: ["health-conscious", "brain-health"],
+                storylines: {
+                    grwm:         "Omega-3s are the one supplement I'd tell everyone to take — especially for brain health and mood.",
+                    comparison:   "Fish oil capsules vs. algae-based omega-3 vs. krill oil — which form actually absorbs best?",
+                    pov:          "POV: Your mood starts improving and you realize it might have been a nutritional deficiency the whole time.",
+                    storytime:    "After years of brain fog and mood swings, I learned my omega-3 levels were critically low. Here's how supplementing changed everything.",
+                    problem:      "Brain fog, mood swings, trouble concentrating? Omega-3 deficiency is way more common than you think — here's how to know.",
+                    beforeafter:  "90 days of omega-3 supplementation — tracking my focus, mood, and mental clarity. The changes surprised me.",
+                    educational:  "DHA and EPA are the two omega-3s that matter for your brain. Here's what they do, why your body can't make enough, and what to look for.",
+                    unboxing:     "My brain health supplement stack — omega-3 is the foundation and here's exactly which one I use and why."
+                }
+            },
+            {
+                name: "Women's Multivitamin Complete",
+                category: "womens-health",
+                subcategory: "multivitamin",
+                keywords: ["multivitamin", "women", "vitamin", "mineral", "wellness", "health", "nutrition"],
+                description: "Comprehensive women's multivitamin with iron, folate, and biotin for daily wellness.",
+                commission: "24%",
+                audience: ["women", "general"],
+                storylines: {
+                    grwm:         "One pill a day covers so many gaps — here's why a women's multivitamin became a staple in my morning.",
+                    comparison:   "Women's multivitamin vs. taking individual supplements — which approach is actually better and more cost effective?",
+                    pov:          "POV: You stop guessing which vitamins you need and just cover all your bases.",
+                    storytime:    "I was exhausted, my hair was thinning, and my skin was dull. Turns out I was deficient in like 4 different things. Here's what I did.",
+                    problem:      "Women have specific nutritional needs that most supplements ignore. Here's what to look for in a multivitamin that actually works.",
+                    beforeafter:  "Took a women's multivitamin for 60 days — here's how my energy, hair, and overall health changed.",
+                    educational:  "Women need more iron, folate, and B12 than most generic vitamins provide. Here's why a women's-specific formula actually matters.",
+                    unboxing:     "Comparing 3 popular women's multivitamins — checking ingredients, fillers, and which one actually gives you what you need."
+                }
+            },
+            {
+                name: "Plant Protein Superfood Powder",
+                category: "fitness-nutrition",
+                subcategory: "protein",
+                keywords: ["protein", "plant", "vegan", "fitness", "muscle", "nutrition", "workout"],
+                description: "Organic plant protein with greens, probiotics, and superfoods for complete nutrition.",
+                commission: "28%",
+                audience: ["fitness", "plant-based"],
+                storylines: {
+                    grwm:         "Post-workout smoothie with this plant protein is my recovery routine — showing you how I make it.",
+                    comparison:   "Plant protein vs. whey protein — which one is better for muscle recovery and digestion? Here's the real answer.",
+                    pov:          "POV: You hit your protein goals without eating 6 chicken breasts a day.",
+                    storytime:    "Switched from whey to plant protein because it was wrecking my gut. Here's how this one changed everything.",
+                    problem:      "Struggling to hit your protein goals on a plant-based diet? Here's the easiest solution that actually tastes good.",
+                    beforeafter:  "30 days of plant protein every day — tracking my muscle recovery, energy, and digestion. Worth it?",
+                    educational:  "Plant protein has all the amino acids you need — but here's why combining sources matters and what to look for on the label.",
+                    unboxing:     "Taste testing 4 plant protein powders — ranking them on flavor, ingredients, and whether they actually mix well."
+                }
+            },
+            {
+                name: "Electrolyte Hydration Mix",
+                category: "fitness-nutrition",
+                subcategory: "hydration",
+                keywords: ["electrolyte", "hydration", "fitness", "workout", "recovery", "mineral"],
+                description: "Zero-sugar electrolyte mix for optimal hydration and workout recovery.",
+                commission: "25%",
+                audience: ["fitness", "active"],
+                storylines: {
+                    grwm:         "Mixing electrolytes into my water bottle before my workout — here's why water alone isn't cutting it anymore.",
+                    comparison:   "Electrolyte mix vs. sports drinks vs. coconut water — which one actually hydrates you best without the sugar?",
+                    pov:          "POV: You stop feeling drained after workouts because you're actually hydrating properly.",
+                    storytime:    "I was getting cramps and headaches every time I exercised. Turns out I was dehydrated even though I was drinking tons of water.",
+                    problem:      "Drinking water all day but still feeling dehydrated? You're probably missing electrolytes. Here's why and how to fix it.",
+                    beforeafter:  "Added electrolytes to every workout for a month — here's how my recovery, energy, and performance changed.",
+                    educational:  "Hydration isn't just about water — sodium, potassium, and magnesium are essential. Here's how electrolytes actually work at a cellular level.",
+                    unboxing:     "My hydration stack — showing you the electrolyte brands I actually use and why zero-sugar matters."
+                }
+            },
+            {
+                name: "Turmeric Curcumin Anti-Inflammatory",
+                category: "holistic",
+                subcategory: "herbal",
+                keywords: ["turmeric", "curcumin", "inflammation", "joint", "pain", "antioxidant", "holistic"],
+                description: "High-absorption turmeric with BioPerine for inflammation support and joint health.",
+                commission: "29%",
+                audience: ["holistic", "natural"],
+                storylines: {
+                    grwm:         "Turmeric is the one anti-inflammatory I take every single day — adding it to my routine was a game changer for my joints.",
+                    comparison:   "Turmeric powder vs. curcumin capsules vs. turmeric latte — which form actually gets absorbed by your body?",
+                    pov:          "POV: You stop being in constant low-grade pain and realize inflammation was the culprit.",
+                    storytime:    "I had joint pain so bad I could barely climb stairs. My doctor recommended turmeric and here's what 3 months looked like.",
+                    problem:      "Chronic low-grade inflammation is behind so many health issues. Here's how to tell if it's affecting you and what helps.",
+                    beforeafter:  "60 days of curcumin supplementation — tracking my joint pain, energy, and inflammation markers.",
+                    educational:  "Turmeric is only 3% curcumin — and curcumin alone doesn't absorb well. Here's why BioPerine changes everything and what to look for.",
+                    unboxing:     "Testing out a new turmeric supplement — here's why this one with BioPerine is worth the price and how I fit it into my routine."
+                }
+            }
+        ];
+
+        // ============================================================
+        // MATCHING LOGIC
+        // ============================================================
+        document.getElementById('matchmaker-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            findMatches();
+        });
+
+        function findMatches() {
+            const healthFocus = document.getElementById('health-focus').value;
+            const audience = document.getElementById('audience').value.toLowerCase();
+            const productType = document.getElementById('product-type').value.toLowerCase();
+
+            const creatorKeywords = productType
+                .split(/[\s,;.]+/)
+                .filter(word => word.length > 3)
+                .map(word => word.toLowerCase());
+
+            const scoredProducts = products.map(product => {
+                let score = 0;
+                let reasons = [];
+
+                if (product.category === healthFocus) {
+                    score += 40;
+                    reasons.push(`Perfect fit for ${healthFocus.replace('-', ' ')} content`);
+                }
+
+                let keywordMatches = 0;
+                creatorKeywords.forEach(creatorKeyword => {
+                    product.keywords.forEach(productKeyword => {
+                        if (productKeyword.includes(creatorKeyword) || creatorKeyword.includes(productKeyword)) {
+                            keywordMatches++;
+                            score += 12;
+                        }
+                    });
+                });
+
+                if (keywordMatches > 0) {
+                    reasons.push(`Matches ${keywordMatches} key themes from your content`);
+                }
+
+                const audienceLower = audience.toLowerCase();
+                product.audience.forEach(aud => {
+                    if (audienceLower.includes(aud) || aud.includes('general')) {
+                        score += 8;
+                        reasons.push("Resonates with your audience demographic");
+                    }
+                });
+
+                const commissionNum = parseInt(product.commission);
+                if (commissionNum >= 30) {
+                    score += 3;
+                    reasons.push("High commission rate");
+                }
+
+                return {
+                    ...product,
+                    score,
+                    reasons,
+                    matchPercentage: Math.min(100, Math.round((score / 80) * 100))
+                };
+            });
+
+            const matches = scoredProducts
+                .filter(p => p.score > 15)
+                .sort((a, b) => b.score - a.score);
+
+            displayResults(matches);
+        }
+
+        // ============================================================
+        // DISPLAY RESULTS
+        // ============================================================
+        function displayResults(matches) {
+            const container = document.getElementById('matches-container');
+            const resultsDiv = document.getElementById('results');
+            const matchCount = document.getElementById('match-count');
+
+            if (matches.length === 0) {
+                matchCount.innerHTML = 'No strong matches found';
+                container.innerHTML = '<div class="no-matches">Try being more specific about the products you feature, or adjust your health focus area!</div>';
+            } else {
+                matchCount.innerHTML = `Found <strong>${matches.length}</strong> product matches for your creator profile`;
+
+                container.innerHTML = matches.map((product, index) => {
+                    const playbookId = 'playbook-' + index;
+
+                    const angles = contentFormats.map(format => {
+                        const script = product.storylines[format.key] || "Content angle coming soon.";
+                        return `
+                            <div class="angle-item">
+                                <div class="angle-header">
+                                    <span class="angle-emoji">${format.emoji}</span>
+                                    <span class="angle-label">${format.label}</span>
+                                </div>
+                                <div class="angle-script">"${script}"</div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    return `
+                        <div class="product-card">
+                            <div class="product-header">
+                                <div class="product-name">${index + 1}. ${product.name}</div>
+                                <div class="match-score">${product.matchPercentage}% Match</div>
+                            </div>
+                            <div class="product-tags">
+                                <span class="product-tag">${product.category.toUpperCase().replace('-', ' ')}</span>
+                                <span class="product-tag">${product.subcategory}</span>
+                            </div>
+                            <div class="product-description">${product.description}</div>
+                            <div class="match-reason">
+                                <strong>Why this matches:</strong> ${product.reasons.join(' • ')}
+                            </div>
+                            <div class="commission-badge">
+                                💰 Creator Commission: ${product.commission}
+                            </div>
+                            <button class="playbook-toggle" onclick="togglePlaybook('${playbookId}', this)">
+                                🎬 Open Content Playbook (${contentFormats.length} angles)
+                                <span class="arrow">▼</span>
+                            </button>
+                            <div id="${playbookId}" class="playbook-content">
+                                ${angles}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            resultsDiv.classList.add('show');
+            resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function togglePlaybook(id, btn) {
+            const playbook = document.getElementById(id);
+            playbook.classList.toggle('show');
+            btn.classList.toggle('open');
+            btn.innerHTML = playbook.classList.contains('show')
+                ? '🎬 Close Content Playbook <span class="arrow">▲</span>'
+                : `🎬 Open Content Playbook (${contentFormats.length} angles) <span class="arrow">▼</span>`;
+        }
+
+        function resetForm() {
+            document.getElementById('matchmaker-form').reset();
+            document.getElementById('results').classList.remove('show');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
